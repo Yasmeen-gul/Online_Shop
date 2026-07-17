@@ -1,0 +1,37 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+Your shopping cart
+{% endblock %}
+
+{% block content %}
+<div class="cart-page">
+    <div class="cart-page__header">
+        <h1>Your shopping cart</h1>
+        <a href="{% url 'shop:product_list' %}" class="button light">Continue Shopping</a>
+    </div>
+
+    <div class="cart-items">
+        {% for item in cart %}
+        {% with product=item.product %}
+        <div class="cart-item">
+            <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_image.png' %}{% endif %}" alt="{{ product.name }}">
+            <div class="cart-item__info">
+                <div class="cart-item__name">{{ product.name }}</div>
+                <div class="cart-item__unit-price">${{ item.price }} each</div>
+                <div class="cart-item__qty">Qty: {{ item.quantity }}</div>
+                <div class="cart-item__total">${{ item.total_price }}</div>
+            </div>
+            <a href="{% url 'cart:cart_remove' product.id %}" class="remove-btn">Remove</a>
+        </div>
+        {% endwith %}
+        {% endfor %}
+    </div>
+   <div class="cart-footer">
+        <div class="cart-footer__label">Estimated total</div>
+        <div class="cart-footer__price">${{ cart.get_total_price }}</div>
+    </div>
+</div>
+
+{% endblock %}

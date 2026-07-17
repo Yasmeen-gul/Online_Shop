@@ -1,0 +1,63 @@
+{% extends "shop/base.html" %}
+{% load static %}
+
+{% block title %}
+{% if category %}{{ category.title }}{% else %}Products{% endif %}
+{% endblock %}
+
+{% block content %}
+<div class="product-detail">
+
+    <div class="product-detail__image">
+        <img src="{% if product.image %}{{ product.image.url }}{% else %}{% static 'img/no_img.png' %}{% endif %}"
+            alt="{{ product.name }}">
+    </div>
+
+    <div class="product-detail__info">
+        <h1>{{ product.name }}</h1>
+
+        {% if product.category %}
+        <h2 class="product-detail__category">
+            <a href="{{ product.category.get_absolute_url }}">{{ product.category }}</a>
+        </h2>
+        {% endif %}
+
+        <p class="product-detail__price">${{ product.price }}</p>
+
+        <form action="{% url 'cart:cart_add' product.id %}" method="post" class="product-detail__form"
+            id="add-to-cart-form">
+            {% csrf_token %}
+            <div class="qty-selector">
+                <label for="qty">Quantity</label>
+                <input type="number" id="qty" name="quantity" value="1" min="1">
+            </div>
+            <button type="submit" class="btn btn-add-cart">Add to cart</button>
+        </form>
+
+        <div class="description-accordion">
+            <button type="button" class="description-toggle" aria-expanded="false" aria-controls="description-panel">
+                Description
+                <span class="chevron">&#9662;</span>
+            </button>
+            <div id="description-panel" class="description-panel" hidden>
+                {{ product.description|linebreaks }}
+            </div>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var toggle = document.querySelector('.description-toggle');
+        var panel = document.getElementById('description-panel');
+
+        toggle.addEventListener('click', function () {
+            var expanded = toggle.getAttribute('aria-expanded') === 'true';
+            toggle.setAttribute('aria-expanded', String(!expanded));
+            panel.hidden = expanded;
+            toggle.querySelector('.chevron').style.transform = expanded ? 'rotate(0deg)' : 'rotate(180deg)';
+        });
+    });
+</script>
+{% endblock %}
